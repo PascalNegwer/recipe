@@ -36,7 +36,7 @@ function clearCache() {
 </script>
 
 <template>
-  <div class="fixed z-10 w-full bg-header">
+  <div class="fixed z-10 w-full bg-body">
     <div class="grid grid-cols-3 pt-4 pb-2 container">
       <div></div>
       <div class="justify-self-center">
@@ -58,7 +58,7 @@ function clearCache() {
       </div>
     </div>
     <nav
-      v-if="open" class="h-[100vh] bg-darker" 
+      v-if="open" class="h-[100vh] bg-body" 
       @click="open = false"
     >
       <RouterLink
