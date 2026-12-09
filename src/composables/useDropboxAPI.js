@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { Dropbox } from 'dropbox'
+import { createDemoDropboxAPI } from '../demo/demoDropbox'
 
 const ACCESS_TOKEN = ref('')
 const CLIENT_ID = ref('')
@@ -19,6 +20,9 @@ const DROPBOX_API_BASE = 'https://api.dropboxapi.com/oauth2'
 const DROPBOX_AUTH_BASE = 'https://www.dropbox.com/oauth2'
 
 export function useDropboxAPI() {
+  if (import.meta.env.VITE_DEMO_MODE) {
+    return createDemoDropboxAPI()
+  }
   function initializeFromStorage() {
     const storedClientId = localStorage.getItem(STORAGE_KEYS.CLIENT_ID)
     if (storedClientId) {

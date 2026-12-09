@@ -222,3 +222,6 @@ build/
 # Dropbox tokens and app keys (security)
 dropbox_token
 dropbox_client_id
+# test artifacts
+test-results/
+playwright-report/
