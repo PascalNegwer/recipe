@@ -92,6 +92,7 @@ function getUnit(unit, qty) {
 
     <div class="flex justify-between">
       <h2 class="self-center">{{ recipe.name }}</h2>
+      <img v-if="recipe.image" :src="recipe.image" alt="Rezeptbild" class="max-h-80 mx-auto rounded-md" />
       <div>
         <div class="flex">
           <button type="button" @click="targetPortions = Math.max(targetPortions - 1, 1)" class="btn btn-primary btn-small">

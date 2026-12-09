@@ -107,6 +107,9 @@ src/
 - **Scoped permissions**: Only necessary Dropbox access
 - **HTTPS only**: GitHub Pages enforces SSL
 
+## 📸 Recipe from photo (Vision)
+Upload a photo of a recipe in the edit view and click "Zutaten aus Bild erkennen" — a Mistral vision model (pixtral) extracts name, ingredients with quantities and instructions, which you can review and edit before saving. Requires a Mistral API key on the setup page. In demo mode (`npm run dev:demo`) a fixture response is returned instead.
+
 ## 🛠️ Development
 
 ### Available Scripts

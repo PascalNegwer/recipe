@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { matchedRouteKey, useRoute, useRouter } from 'vue-router'
 import { useRecipeStore } from '../stores/recipes'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
+import { useVisionAPI } from '../composables/useVisionAPI'
 import { QuillEditor } from '@vueup/vue-quill';
 import FaIcon from '../components/FaIcon.vue';
 
@@ -18,6 +19,34 @@ const dropboxAPI = useDropboxAPI()
 const recipe = ref(null)
 const pageError = ref('')
 const isLoading = ref(false)
+const isAnalyzing = ref(false)
+const visionAPI = useVisionAPI()
+
+function onImageSelected(event) {
+  const file = event.target.files && event.target.files[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    recipe.value.image = reader.result
+  }
+  reader.readAsDataURL(file)
+}
+
+async function extractFromImage() {
+  pageError.value = ''
+  isAnalyzing.value = true
+  try {
+    const extracted = await visionAPI.extractRecipeFromImage(recipe.value.image)
+    if (!recipe.value.name && extracted.name) recipe.value.name = extracted.name
+    if (extracted.portions) recipe.value.portions = extracted.portions
+    if (extracted.ingredients && extracted.ingredients.length) recipe.value.ingredients = extracted.ingredients
+    if (extracted.instructions) recipe.value.instructions = extracted.instructions
+  } catch (err) {
+    pageError.value = err.message || 'Bild konnte nicht analysiert werden.'
+  } finally {
+    isAnalyzing.value = false
+  }
+}
 
 async function loadRecipe() {
   pageError.value = ''
@@ -204,6 +233,15 @@ async function saveRecipe() {
       <div class="form-group">
         <label for="tags">Tags (Mehrere mit Komma getrennt, z.B.: Brot, Kuchen, Pasta)</label>
         <input type="text" id="tags" class="w-full" v-model.text="recipe.tags" />
+      </div>
+
+      <div class="form-group">
+        <label for="recipe-image">Rezeptbild</label>
+        <input id="recipe-image" type="file" accept="image/*" class="w-full" @change="onImageSelected" />
+        <img v-if="recipe.image" :src="recipe.image" alt="Rezeptbild" class="max-h-64 mt-2 rounded-md" />
+        <button type="button" class="btn btn-primary w-full mt-2" :disabled="isAnalyzing" @click="extractFromImage">
+          <FaIcon icon="fa-wand-magic-sparkles"/> {{ isAnalyzing ? 'Analysiere...' : 'Zutaten aus Bild erkennen' }}
+        </button>
       </div>
 
       <div class="form-actions">
