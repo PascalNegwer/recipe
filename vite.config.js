@@ -71,6 +71,11 @@ export default defineConfig({
       usePolling: true
     }
   },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    include: ['tests/unit/**/*.spec.js']
+  },
   build: {
     outDir: 'dist',
   }
