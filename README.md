@@ -28,6 +28,15 @@ npm install
 
 # Start development server
 npm run dev
+
+# Start with demo data (no Dropbox needed)
+npm run dev:demo
+```
+
+### Tests
+```bash
+npm test          # unit tests (vitest)
+npm run test:e2e  # e2e tests (playwright, starts the demo server automatically)
 ```
 
 ### Docker Development
@@ -111,9 +120,16 @@ src/
 
 ### Available Scripts
 ```bash
-npm run dev      # Start development server
-npm run build    # Build for production
-npm run preview  # Preview production build
+npm run dev       # Start development server
+npm run dev:demo  # Start with demo data (no Dropbox needed)
+npm run build     # Build for production
+npm run preview   # Preview production build
+```
+
+### Tests
+```bash
+npm test          # unit tests (vitest)
+npm run test:e2e  # e2e tests (playwright, starts the demo server automatically)
 ```
 
 ### Environment Variables
