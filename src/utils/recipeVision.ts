@@ -1,5 +1,6 @@
-const UNIT_ALIASES = {
-  g: 'g', gramm: 'g', gram: 'g', gramm: 'g',
+import type { VisionRecipe } from '../types'
+const UNIT_ALIASES: Record<string, string> = {
+  g: 'g', gramm: 'g', gram: 'g',
   kg: 'kg', kilogramm: 'kg',
   ml: 'ml', milliliter: 'ml',
   l: 'l', liter: 'l',
@@ -10,7 +11,7 @@ const UNIT_ALIASES = {
   esslöffel: 'tablespoon', el: 'tablespoon', tablespoon: 'tablespoon'
 }
 
-export function normalizeUnit(unit) {
+export function normalizeUnit(unit?: string | null): string {
   if (!unit) return ''
   const key = String(unit).toLowerCase().trim().replace(/[.\s]/g, '')
   return UNIT_ALIASES[key] || ''
@@ -27,7 +28,7 @@ export function buildVisionPrompt() {
   ].join('\n')
 }
 
-export function parseVisionRecipe(text) {
+export function parseVisionRecipe(text: string): VisionRecipe {
   if (!text || typeof text !== 'string') {
     throw new Error('Leere Antwort des Vision-Modells.')
   }
@@ -54,8 +55,8 @@ export function parseVisionRecipe(text) {
 
   const ingredients = Array.isArray(parsed.ingredients)
     ? parsed.ingredients
-        .filter((i) => i && i.name)
-        .map((i) => ({
+        .filter((i: any) => i && i.name)
+        .map((i: any) => ({
           name: String(i.name).trim(),
           qty: Number(i.qty ?? i.quantity ?? i.amount) || null,
           unit: normalizeUnit(i.unit)

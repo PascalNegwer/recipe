@@ -5,9 +5,9 @@ export const demoRecipes = [
     tags: ['Frühstück'],
     portions: 4,
     ingredients: [
-      { name: 'Mehl', quantity: 250, unit: 'g' },
-      { name: 'Milch', quantity: 300, unit: 'ml' },
-      { name: 'Eier', quantity: 2, unit: 'piece' }
+      { name: 'Mehl', qty: 250, unit: 'g' },
+      { name: 'Milch', qty: 300, unit: 'ml' },
+      { name: 'Eier', qty: 2, unit: 'piece' }
     ],
     instructions:
       '<p>Alles verrühren:</p><ul><li>Mehl und Milch glatt rühren</li><li>Eier unterheben</li><li>In der Pfanne ausbacken</li></ul><p><strong>Guten Appetit!</strong></p>',
@@ -20,9 +20,9 @@ export const demoRecipes = [
     tags: ['Pasta', 'schnell'],
     portions: 2,
     ingredients: [
-      { name: 'Spaghetti', quantity: 200, unit: 'g' },
-      { name: 'Knoblauch', quantity: 3, unit: 'piece' },
-      { name: 'Olivenöl', quantity: 50, unit: 'ml' }
+      { name: 'Spaghetti', qty: 200, unit: 'g' },
+      { name: 'Knoblauch', qty: 3, unit: 'piece' },
+      { name: 'Olivenöl', qty: 50, unit: 'ml' }
     ],
     instructions:
       '<ol><li>Spaghetti kochen</li><li>Knoblauch in Öl anschwitzen</li><li>Alles vermengen</li></ol>',

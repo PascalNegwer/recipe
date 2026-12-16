@@ -1,7 +1,8 @@
 import { demoRecipes } from './demoRecipes'
+import type { DropboxAPI, Recipe } from '../types'
 
-export function createDemoDropboxAPI() {
-  let recipes = demoRecipes.map((r) => ({ ...r }))
+export function createDemoDropboxAPI(): DropboxAPI {
+  let recipes: Recipe[] = demoRecipes.map((r) => ({ ...r }))
 
   return {
     initializeFromStorage() {},
@@ -41,7 +42,7 @@ export function createDemoDropboxAPI() {
       recipes = recipes.filter((r) => String(r.id) !== String(id))
       return true
     },
-    startOAuth() {},
+    async startOAuth() {},
     async handleOAuthCallback() {},
     async refreshToken() {}
   }

@@ -1,8 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRecipeStore } from '../stores/recipes'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
+import type { Recipe } from '../types'
 import FaIcon from '../components/FaIcon.vue'
 
 const props = defineProps({
@@ -13,7 +14,7 @@ const router = useRouter()
 const store = useRecipeStore()
 const dropboxAPI = useDropboxAPI()
 
-const recipe = ref(null)
+const recipe = ref<Recipe | null>(null)
 const targetPortions = ref(1)
 const pageError = ref('')
 
@@ -21,12 +22,12 @@ async function loadRecipe() {
   pageError.value = ''
 
   try {
-    recipe.value = await store.loadRecipe(props.id)
-  } catch (err) {
+    recipe.value = await store.loadRecipe(props.id as string)
+  } catch (err: any) {
     pageError.value = err.message || 'Could not load recipe details.'
   }
 
-  targetPortions.value = recipe.value.portions
+  targetPortions.value = recipe.value?.portions ?? 1
 }
 
 onMounted(async () => {
@@ -51,10 +52,10 @@ async function deleteRecipe() {
     return
   }
 
-  await store.deleteRecipe(recipe.value.id).then(() => router.replace({ name: 'RecipeList' }))
+  await store.deleteRecipe(recipe.value!.id).then(() => router.replace({ name: 'RecipeList' }))
 }
 
-function getUnit(unit, qty) {
+function getUnit(unit: string, qty: number | null) {
   switch (unit) { 
     case 'piece': return 'Stück'
     case 'pinch': return qty === 1 ? 'Priese' : 'Priesen'
@@ -80,7 +81,7 @@ function getUnit(unit, qty) {
         >
           <FaIcon icon="fa-pencil"/>
         </RouterLink>
-        <button class="btn btn-danger" @click="deleteRecipe(recipe)" title="Löschen">
+        <button class="btn btn-danger" @click="deleteRecipe()" title="Löschen">
           <FaIcon icon="fa-trash"/>
         </button>
       </div>
@@ -113,7 +114,7 @@ function getUnit(unit, qty) {
       <tbody>
         <tr v-for="(ingredient, index) in recipe.ingredients" :key="index">
           <td>{{ingredient.name}}</td>
-          <td class="w-[50px] text-right pr-2">{{new Intl.NumberFormat("de-DE", { maximumSignificantDigits: 2 }).format((ingredient.qty / recipe.portions * targetPortions))}}</td>
+          <td class="w-[50px] text-right pr-2">{{new Intl.NumberFormat("de-DE", { maximumSignificantDigits: 2 }).format(((ingredient.qty ?? 0) / (recipe.portions || 1) * targetPortions))}}</td>
           <td class="w-[50px]" v-text="getUnit(ingredient.unit, ingredient.qty)"></td>
         </tr>
       </tbody>

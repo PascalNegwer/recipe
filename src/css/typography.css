@@ -11,14 +11,14 @@ h3 {
 }
 
 h1, h2, h3, h4, h5, h6, label {
-    color: var(--accent);
+    color: var(--text);
+}
+
+h1 {
+    color: var(--accent-light);
 }
 
 a {
     @apply no-underline;
-    color: var(--accent)
-}
-
-.text-light {
-    color: var(--text-light)
+    color: var(--accent-light)
 }

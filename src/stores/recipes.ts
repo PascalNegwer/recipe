@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
+import type { DropboxAPI, Recipe } from '../types'
 
 const CACHE_KEY = 'recipes_cache'
 const CACHE_VERSION = 2
@@ -8,14 +9,14 @@ const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 const FULL_SYNC_INTERVAL = 24 * 60 * 60 * 1000 // 24 hours
 
 export const useRecipeStore = defineStore('recipes', () => {
-  const dropbox = useDropboxAPI()
+  const dropbox: DropboxAPI = useDropboxAPI()
 
-  const recipes = ref([])
-  const lastSyncTime = ref(null)
-  const lastFullSyncTime = ref(null)
+  const recipes = ref<Recipe[]>([])
+  const lastSyncTime = ref<number | null>(null)
+  const lastFullSyncTime = ref<number | null>(null)
   const isSyncing = ref(false)
   const isLoading = ref(false)
-  const error = ref(null)
+  const error = ref<string | null>(null)
 
   const isCacheValid = computed(() => {
     if (!lastSyncTime.value) return false
@@ -31,7 +32,7 @@ export const useRecipeStore = defineStore('recipes', () => {
         version: CACHE_VERSION
       }
       localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData))
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Failed to save to localStorage:', err)
     }
   }
@@ -53,7 +54,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       recipes.value = cacheData.data
       lastSyncTime.value = cacheData.timestamp
       return true
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Failed to load from localStorage:', err)
       return false
     }
@@ -92,7 +93,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       lastSyncTime.value = Date.now()
       lastFullSyncTime.value = Date.now()
       saveToLocalStorage()
-    } catch (err) {
+    } catch (err: any) {
       error.value = `Failed to sync recipes: ${err.message}`
       console.error('Sync error:', err)
     } finally {
@@ -101,7 +102,7 @@ export const useRecipeStore = defineStore('recipes', () => {
   }
 
   // Sync a single recipe from Dropbox (for immediate updates)
-  async function syncSingleRecipe(id) {
+  async function syncSingleRecipe(id: string) {
     isLoading.value = true
     error.value = null
 
@@ -116,7 +117,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       }
       
       return recipeData
-    } catch (err) {
+    } catch (err: any) {
       error.value = `Failed to sync recipe: ${err.message}`
       console.error('Sync error:', err)
       return null
@@ -126,7 +127,7 @@ export const useRecipeStore = defineStore('recipes', () => {
   }
 
   // Save a new recipe to Dropbox
-  async function addRecipe(recipe) {
+  async function addRecipe(recipe: Recipe) {
     if (!dropbox) {
       throw new Error('Dropbox not initialized')
     }
@@ -135,7 +136,7 @@ export const useRecipeStore = defineStore('recipes', () => {
     error.value = null
 
     try {
-      recipe.id = Date.now()
+      recipe.id = String(Date.now())
       recipe.created = new Date().toISOString()
       recipe.modified = new Date().toISOString()
 
@@ -143,7 +144,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       await syncSingleRecipe(recipe.id)
       
       return recipe
-    } catch (err) {
+    } catch (err: any) {
       error.value = `Failed to update recipe: ${err.message}`
       console.error('Update error:', err)
       return null
@@ -153,7 +154,7 @@ export const useRecipeStore = defineStore('recipes', () => {
   }
 
   // Load a specific recipe (and sync it)
-  async function loadRecipe(id) {
+  async function loadRecipe(id: string) {
     isLoading.value = true
     error.value = null
 
@@ -167,7 +168,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       }
       
       return recipe
-    } catch (err) {
+    } catch (err: any) {
       error.value = `Failed to load recipe: ${err.message}`
       console.error('Load error:', err)
       return null
@@ -177,7 +178,7 @@ export const useRecipeStore = defineStore('recipes', () => {
   }
 
   // Update an existing recipe
-  async function updateRecipe(recipe) {
+  async function updateRecipe(recipe: Recipe) {
     if (!dropbox) {
       throw new Error('Dropbox not initialized')
     }
@@ -195,7 +196,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       await syncSingleRecipe(recipe.id)
       
       return recipe
-    } catch (err) {
+    } catch (err: any) {
       error.value = `Failed to update recipe: ${err.message}`
       console.error('Update error:', err)
       return null
@@ -205,7 +206,7 @@ export const useRecipeStore = defineStore('recipes', () => {
   }
 
   // Delete a recipe
-  async function deleteRecipe(id) {
+  async function deleteRecipe(id: string) {
     isLoading.value = true
     error.value = null
 
@@ -225,7 +226,7 @@ export const useRecipeStore = defineStore('recipes', () => {
       saveToLocalStorage()
       
       return true
-    } catch (err) {
+    } catch (err: any) {
       error.value = `Failed to delete recipe: ${err.message}`
       console.error('Delete error:', err)
       return false

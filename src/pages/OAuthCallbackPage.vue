@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
@@ -22,9 +22,9 @@ onMounted(async () => {
   }
 
   try {
-    await dropboxAPI.handleOAuthCallback(code)
+    await dropboxAPI.handleOAuthCallback(String(code))
     router.replace({ name: 'RecipeList' })
-  } catch (err) {
+  } catch (err: any) {
     statusMessage.value = ''
     errorMessage.value = err.message || 'Dropbox authorization failed.'
   }

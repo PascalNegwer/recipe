@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
 import { useVisionAPI } from '../composables/useVisionAPI'
@@ -18,7 +18,7 @@ function saveApiKey() {
     visionAPI.setApiKey(apiKeyInput.value)
     currentApiKey.value = visionAPI.getApiKey()
     apiKeyInput.value = ''
-  } catch (err) {
+  } catch (err: any) {
     errorMessage.value = err.message
   }
 }
@@ -47,7 +47,7 @@ function saveClientId() {
     dropboxAPI.setClientId(clientIdInput.value.trim())
     currentClientId.value = dropboxAPI.getClientId()
     clientIdInput.value = ''
-  } catch (err) {
+  } catch (err: any) {
     errorMessage.value = err.message || 'Could not save the Dropbox App Key.'
   }
 }
@@ -62,7 +62,7 @@ async function connectDropbox() {
 
   try {
     await dropboxAPI.startOAuth()
-  } catch (err) {
+  } catch (err: any) {
     errorMessage.value = err.message || 'Failed to start Dropbox authorization.'
   }
 }

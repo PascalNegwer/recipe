@@ -1,16 +1,17 @@
 import { buildVisionPrompt, parseVisionRecipe } from '../utils/recipeVision'
+import type { VisionAPI, VisionRecipe } from '../types'
 import { demoVisionResponse } from '../demo/demoRecipes'
 
 const STORAGE_KEY = 'mistral_api_key'
 const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions'
 const VISION_MODEL = 'pixtral-12b-2409'
 
-export function useVisionAPI() {
+export function useVisionAPI(): VisionAPI {
   function getApiKey() {
     return localStorage.getItem(STORAGE_KEY) || ''
   }
 
-  function setApiKey(key) {
+  function setApiKey(key: string) {
     if (!key.trim()) {
       throw new Error('API key cannot be empty')
     }
@@ -21,7 +22,7 @@ export function useVisionAPI() {
     localStorage.removeItem(STORAGE_KEY)
   }
 
-  async function extractRecipeFromImage(imageDataUrl) {
+  async function extractRecipeFromImage(imageDataUrl?: string) {
     if (import.meta.env.VITE_DEMO_MODE) {
       return parseVisionRecipe(demoVisionResponse)
     }
