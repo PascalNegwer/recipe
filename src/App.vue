@@ -1,5 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useDropboxAPI } from './composables/useDropboxAPI'
 import { useRecipeStore } from './stores/recipes'
 import FaIcon from './components/FaIcon.vue'
@@ -7,6 +8,8 @@ import FaIcon from './components/FaIcon.vue'
 const store = useRecipeStore()
 const dropboxAPI = useDropboxAPI()
 const open = ref(false)
+const router = useRouter()
+const pageError = ref('')
 
 onMounted(async () => {
   dropboxAPI.initializeFromStorage()
@@ -36,7 +39,8 @@ function clearCache() {
 </script>
 
 <template>
-  <div class="fixed z-10 w-full bg-header">
+  <div class="bg-glow"></div>
+  <div class="fixed z-10 w-full glass">
     <div class="grid grid-cols-3 pt-4 pb-2 container">
       <div></div>
       <div class="justify-self-center">
@@ -58,23 +62,23 @@ function clearCache() {
       </div>
     </div>
     <nav
-      v-if="open" class="h-[100vh] bg-darker" 
+      v-if="open" class="h-[100vh] bg-soft" 
       @click="open = false"
     >
       <RouterLink
-        class="block cursor-pointer no-underline text-light p-4"
+        class="block cursor-pointer no-underline nav-link p-4"
         to="/recipes"
       >
         Rezepte
       </RouterLink>
       <RouterLink
-        class="block cursor-pointer no-underline text-light p-4"
+        class="block cursor-pointer no-underline nav-link p-4"
         to="/setup"
       >
         Setup
       </RouterLink>
       <button
-        class="block cursor-pointer no-underline text-light p-4"
+        class="block cursor-pointer no-underline nav-link p-4"
         @click.stop="syncRecipes" :disabled="store.isSyncing"
       >
         <span v-if="store.isSyncing">
@@ -87,7 +91,7 @@ function clearCache() {
         </span>
       </button>
       <button
-        class="block cursor-pointer no-underline text-light p-4"
+        class="block cursor-pointer no-underline nav-link p-4"
         @click.stop="clearCache"
       >
         <FaIcon icon="fa-trash"/> Cache Löschen

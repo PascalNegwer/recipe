@@ -1,29 +1,33 @@
 input, textarea {
   padding: 12px;
-  border: 1px solid rgba(124, 185, 232, 0.3);
-  border-radius: 5px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
   transition: border-color 0.2s ease;
   box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-light);
+  background: var(--card);
+  color: var(--text);
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
 select {
   appearance: none;
-  background-color: rgba(255, 255, 255, 0.05);
-  background-image: url("data:image/svg+xml,..."); /* Custom arrow */
+  background-color: var(--card);
   background-position: right 12px center;
   background-repeat: no-repeat;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 5px;
-  color: rgb(232, 238, 245);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
   cursor: pointer;
   padding: 12px;
   width: 100%;
 }
 
 option {
-    background-color: rgb(30, 30, 30);
-    color: rgb(232, 238, 245);
+    background-color: var(--bg-soft);
+    color: var(--text);
     padding: 10px;
 }

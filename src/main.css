@@ -1,70 +1,141 @@
 @import "tailwindcss";
 @import '@vueup/vue-quill/dist/vue-quill.snow.css';
-@import "./css/button.css"; 
-@import "./css/form.css"; 
-@import "./css/loader.css"; 
+@import "./css/button.css";
+@import "./css/form.css";
+@import "./css/loader.css";
 @import "./css/typography.css";
 
+/* Design system aligned with the portfolio site, accent in light turquoise */
 :root {
-  --primary: #5a9acc;
-  --primary-dark: #4a7fb5;
-  --accent: #7cb9e8;
-  --success: #4cab9a;
-  --danger: #c9605b;
-  --warning: #d9956f;
-  --bg-dark: #3d4f62;
-  --bg-darker: #2d3e4f;
-  --text-light: #e8eef5;
-  --text-muted: #b0c0d0;
-}
-
-.bg-header {
-  background: linear-gradient(135deg, var(--bg-dark) 0%, #364b5f 100%);
-}
-
-.bg-footer {
-  background: linear-gradient(135deg, #334355 0%, var(--bg-darker) 100%);
-}
-
-.bg-darker {
-  background-color: rgb(45, 62, 79);
-}
-
-.border-accent {
-  border-color: var(--accent);
+  --bg: #0a0a0f;
+  --bg-soft: #12121a;
+  --card: rgba(255, 255, 255, 0.04);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --accent: #40e0d0;
+  --accent-light: #7ff0e4;
+  --accent-glow: rgba(64, 224, 208, 0.25);
+  --text: #e8e8f0;
+  --muted: #9090a8;
 }
 
 html {
-  background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+  scroll-behavior: smooth;
+  background: var(--bg);
 }
 
 body {
-    min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: var(--text-light);
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.bg-glow {
+  position: fixed;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 600px;
+  background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: pulse-glow 8s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+}
+
+.glass {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(10, 10, 15, 0.7);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.bg-soft {
+  background: var(--bg-soft);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-glow);
+}
+
+.text-accent {
+  color: var(--accent-light);
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.bg-accent {
+  background: var(--accent);
+}
+
+.border-accent {
+  border-color: var(--accent-glow);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-light), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.nav-link {
+  color: var(--muted);
+  position: relative;
+  transition: color 0.3s;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.nav-link:hover {
+  color: var(--text);
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.tag {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(64, 224, 208, 0.12);
+  color: var(--accent-light);
+  border: 1px solid rgba(64, 224, 208, 0.2);
 }
 
 .container {
-  @apply mx-auto p-2;
+  @apply mx-auto px-6;
+  max-width: 1100px;
 }
 
-.ql-editor ol, .ql-editor ul {
-    padding-left: 0;
-}
-
-hr {
-  grid-column: 1 / -1;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  border-top: 1px solid rgb(229, 231, 235);
-  border-top-color: rgba(124, 185, 232, 0.3);
-  border-bottom-color: rgba(124, 185, 232, 0.3);
-  border-left-color: rgba(124, 185, 232, 0.3);
-  border-right-color: rgba(124, 185, 232, 0.3);
-}
-
-ul {
-    list-style: none;
-    list-style-type: disc;
-    padding-left: 1.5rem;
+.error-message {
+  color: #ff8080;
+  padding: 0.5rem 0;
 }

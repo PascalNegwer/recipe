@@ -1,9 +1,11 @@
 import { ref } from 'vue'
 import { Dropbox } from 'dropbox'
+import type { Recipe } from '../types'
+import { createDemoDropboxAPI } from '../demo/demoDropbox'
 
 const ACCESS_TOKEN = ref('')
 const CLIENT_ID = ref('')
-let dropboxClient = null
+let dropboxClient = null as unknown as Dropbox
 
 const REDIRECT_URI = window.location.origin + import.meta.env.BASE_URL + 'oauth/callback'
 
@@ -19,6 +21,9 @@ const DROPBOX_API_BASE = 'https://api.dropboxapi.com/oauth2'
 const DROPBOX_AUTH_BASE = 'https://www.dropbox.com/oauth2'
 
 export function useDropboxAPI() {
+  if (import.meta.env.VITE_DEMO_MODE) {
+    return createDemoDropboxAPI()
+  }
   function initializeFromStorage() {
     const storedClientId = localStorage.getItem(STORAGE_KEYS.CLIENT_ID)
     if (storedClientId) {
@@ -26,7 +31,7 @@ export function useDropboxAPI() {
     }
   }
 
-  function setClientId(id) {
+  function setClientId(id: string) {
     if (!id.trim()) {
       throw new Error('Client ID cannot be empty')
     }
@@ -43,7 +48,7 @@ export function useDropboxAPI() {
     localStorage.removeItem(STORAGE_KEYS.CLIENT_ID)
   }
 
-  function initializeClient(token) {
+  function initializeClient(token: string) {
     ACCESS_TOKEN.value = token
     dropboxClient = new Dropbox({
       accessToken: token,
@@ -51,7 +56,7 @@ export function useDropboxAPI() {
     })
   }
 
-  function setAccessToken(token) {
+  function setAccessToken(token: string) {
     initializeClient(token)
   }
 
@@ -69,11 +74,11 @@ export function useDropboxAPI() {
     }
   }
 
-  function getErrorMessage(error) {
+  function getErrorMessage(error: any) {
     return error.error?.error_summary || error.message
   }
 
-  function toUrlSafeBase64(base64String) {
+  function toUrlSafeBase64(base64String: string) {
     return base64String.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
   }
 
@@ -81,10 +86,10 @@ export function useDropboxAPI() {
   function generateCodeVerifier() {
     const array = new Uint8Array(32)
     crypto.getRandomValues(array)
-    return toUrlSafeBase64(btoa(String.fromCharCode.apply(null, array)))
+    return toUrlSafeBase64(btoa(String.fromCharCode(...Array.from(array))))
   }
 
-  async function generateCodeChallenge(verifier) {
+  async function generateCodeChallenge(verifier: string) {
     const encoder = new TextEncoder()
     const data = encoder.encode(verifier)
     const digest = await crypto.subtle.digest('SHA-256', data)
@@ -116,7 +121,7 @@ export function useDropboxAPI() {
     window.location.href = `${DROPBOX_AUTH_BASE}/authorize?${params.toString()}`
   }
 
-  async function exchangeCodeForToken(code, codeVerifier) {
+  async function exchangeCodeForToken(code: string, codeVerifier: string) {
     const response = await fetch(`${DROPBOX_API_BASE}/token`, {
       method: 'POST',
       headers: {
@@ -138,7 +143,7 @@ export function useDropboxAPI() {
     return response.json()
   }
 
-  async function handleOAuthCallback(code) {
+  async function handleOAuthCallback(code: string) {
     const codeVerifier = sessionStorage.getItem(STORAGE_KEYS.CODE_VERIFIER)
     if (!codeVerifier) {
       throw new Error('No code verifier found')
@@ -150,7 +155,7 @@ export function useDropboxAPI() {
     sessionStorage.removeItem(STORAGE_KEYS.CODE_VERIFIER)
     setAccessToken(accessToken)
     localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken)
-    localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRES_AT, Date.now() + expiresIn * 1000)
+    localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRES_AT, String(Date.now() + expiresIn * 1000))
     localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken)
 
     return accessToken
@@ -184,7 +189,7 @@ export function useDropboxAPI() {
 
     setAccessToken(accessToken)
     localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken)
-    localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRES_AT, Date.now() + expiresIn * 1000)
+    localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRES_AT, String(Date.now() + expiresIn * 1000))
 
     return accessToken
   }
@@ -218,14 +223,14 @@ export function useDropboxAPI() {
   async function ensureRecipesFolder() {
     try {
       await dropboxClient.filesCreateFolderV2({ path: '/recipes' })
-    } catch (error) {
+    } catch (error: any) {
       if (!error.error?.error_summary?.includes('path/conflict/folder')) {
         console.warn('Folder creation attempt:', error)
       }
     }
   }
 
-  function createRecipeObject(file, recipeData) {
+  function createRecipeObject(file: any, recipeData: any) {
     return {
       id: file.id,
       name: recipeData?.name || file.name.replace('.json', ''),
@@ -249,13 +254,13 @@ export function useDropboxAPI() {
         entry => entry.name.endsWith('.json') && entry['.tag'] === 'file'
       )
 
-      return await Promise.all(jsonFiles.map((file) => getRecipeByPath(file.path_lower)))
-    } catch (error) {
+      return await Promise.all(jsonFiles.map((file: any) => getRecipeByPath(file.path_lower)))
+    } catch (error: any) {
       throw new Error(`Failed to list recipes: ${getErrorMessage(error)}`)
     }
   }
 
-  async function createRecipe(recipe) {
+  async function createRecipe(recipe: Recipe) {
     checkDropboxClient()
 
     const filename = `${recipe.id}.json`
@@ -270,28 +275,28 @@ export function useDropboxAPI() {
         mute: false
       })
       return response.result.id
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to create recipe: ${getErrorMessage(error)}`)
     }
   }
 
-  async function getRecipeById(id) {
+  async function getRecipeById(id: string) {
     return getRecipeByPath(`/recipes/${id}.json`)
   }
 
-  async function getRecipeByPath(path) {
+  async function getRecipeByPath(path: string) {
     checkDropboxClient()
 
     try {
       const response = await dropboxClient.filesDownload({ path: path })
-      const text = await response.result.fileBlob.text()
+      const text = await (response.result as any).fileBlob.text()
       return JSON.parse(text)
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get recipe by path ${path}: ${getErrorMessage(error)}`)
     }
   }
 
-  async function updateRecipe(recipe) {
+  async function updateRecipe(recipe: Recipe) {
     checkDropboxClient()
 
     const path = `/recipes/${recipe.id}.json`
@@ -305,12 +310,12 @@ export function useDropboxAPI() {
         mute: false
       })
       return response.result.id
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to update recipe: ${getErrorMessage(error)}`)
     }
   }
 
-  async function deleteRecipe(id) {
+  async function deleteRecipe(id: string) {
     checkDropboxClient()
 
     const path = `/recipes/${id}.json`
@@ -318,7 +323,7 @@ export function useDropboxAPI() {
     try {
       await dropboxClient.filesDeleteV2({ path })
       return true
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to delete recipe: ${getErrorMessage(error)}`)
     }
   }

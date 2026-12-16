@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRecipeStore } from '../stores/recipes'
@@ -42,9 +42,9 @@ const pageError = ref('')
           :to="{ name: 'RecipeDetail', params: { id: recipe.id } }"
           v-for="recipe in filteredRecipes"
           :key="recipe.id"
-          class="rounded-md border-accent shadow-md border-l-4 p-2 w-full block"
+          class="card p-4 w-full block"
         >
-          <div class="text-l">{{ recipe.name }}</div>
+          <div class="text-l font-semibold">{{ recipe.name }}</div>
           <div v-if="recipe.tags?.length" class="recipe-tags space-x-2">
             <span v-for="tag in recipe.tags" :key="tag" class="tag">#{{ tag }}</span>
           </div>
@@ -52,7 +52,7 @@ const pageError = ref('')
       </div>
     </section>
 
-    <div class="fixed bottom-0 left-0 p-4 w-full bg-footer">
+    <div class="fixed bottom-0 left-0 p-4 w-full glass">
       <RouterLink to="/recipes/new" class="btn btn-primary">
         <FaIcon icon="fa-plus"/>
         Neues Rezept

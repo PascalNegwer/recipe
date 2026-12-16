@@ -1,17 +1,38 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
+import { useVisionAPI } from '../composables/useVisionAPI'
 
 const dropboxAPI = useDropboxAPI()
 const clientIdInput = ref('')
 const currentClientId = ref('')
 const isSignedIn = ref(false)
 const errorMessage = ref('')
+const visionAPI = useVisionAPI()
+const apiKeyInput = ref('')
+const currentApiKey = ref('')
+
+function saveApiKey() {
+  errorMessage.value = ''
+  try {
+    visionAPI.setApiKey(apiKeyInput.value)
+    currentApiKey.value = visionAPI.getApiKey()
+    apiKeyInput.value = ''
+  } catch (err: any) {
+    errorMessage.value = err.message
+  }
+}
+
+function resetApiKey() {
+  visionAPI.clearApiKey()
+  currentApiKey.value = ''
+}
 const appOrigin = window.location.origin + import.meta.env.BASE_URL
 
 onMounted(async () => {
   dropboxAPI.initializeFromStorage()
   currentClientId.value = dropboxAPI.getClientId() || ''
+  currentApiKey.value = visionAPI.getApiKey()
 })
 
 function saveClientId() {
@@ -26,7 +47,7 @@ function saveClientId() {
     dropboxAPI.setClientId(clientIdInput.value.trim())
     currentClientId.value = dropboxAPI.getClientId()
     clientIdInput.value = ''
-  } catch (err) {
+  } catch (err: any) {
     errorMessage.value = err.message || 'Could not save the Dropbox App Key.'
   }
 }
@@ -41,7 +62,7 @@ async function connectDropbox() {
 
   try {
     await dropboxAPI.startOAuth()
-  } catch (err) {
+  } catch (err: any) {
     errorMessage.value = err.message || 'Failed to start Dropbox authorization.'
   }
 }
@@ -95,6 +116,28 @@ function resetClientId() {
 
       <div v-if="errorMessage" class="error-message">
         ⚠️ {{ errorMessage }}
+      </div>
+    </section>
+    <section class="auth-section">
+      <h2>Optional: Mistral API Key (Rezept aus Foto erkennen)</h2>
+      <p>
+        Hinterlege einen <a href="https://console.mistral.ai/api-keys" target="_blank">Mistral API Key</a>,
+        damit Rezeptfotos per Vision-Modell in Zutaten und Anweisungen umgewandelt werden können.
+      </p>
+      <div class="form-group">
+        <label for="mistral-api-key">Mistral API Key</label>
+        <input
+          id="mistral-api-key"
+          type="password"
+          v-model="apiKeyInput"
+          placeholder="Paste your Mistral API Key here"
+          @keyup.enter="saveApiKey"
+        />
+      </div>
+      <button @click="saveApiKey">Save API Key</button>
+      <div v-if="currentApiKey" class="saved-info">
+        <p><strong>Mistral API Key saved.</strong></p>
+        <button @click="resetApiKey" class="cancel-btn">Reset API Key</button>
       </div>
     </section>
   </div>

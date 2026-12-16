@@ -1,8 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { matchedRouteKey, useRoute, useRouter } from 'vue-router'
 import { useRecipeStore } from '../stores/recipes'
 import { useDropboxAPI } from '../composables/useDropboxAPI'
+import type { Recipe } from '../types'
+import { useVisionAPI } from '../composables/useVisionAPI'
 import { QuillEditor } from '@vueup/vue-quill';
 import FaIcon from '../components/FaIcon.vue';
 
@@ -15,17 +17,50 @@ const router = useRouter()
 const store = useRecipeStore()
 const dropboxAPI = useDropboxAPI()
 
-const recipe = ref(null)
+const recipe = ref<Recipe | null>(null)
 const pageError = ref('')
 const isLoading = ref(false)
+const isAnalyzing = ref(false)
+const visionAPI = useVisionAPI()
+
+function onImageSelected(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files && target.files[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    if (recipe.value) recipe.value.image = reader.result as string
+  }
+  reader.readAsDataURL(file)
+}
+
+async function extractFromImage() {
+  pageError.value = ''
+  isAnalyzing.value = true
+  try {
+    const extracted = await visionAPI.extractRecipeFromImage(recipe.value!.image)
+    if (!recipe.value!.name && extracted.name) recipe.value!.name = extracted.name
+    if (extracted.portions) recipe.value!.portions = extracted.portions
+    if (extracted.ingredients && extracted.ingredients.length) recipe.value!.ingredients = extracted.ingredients
+    if (extracted.instructions) recipe.value!.instructions = extracted.instructions
+  } catch (err: any) {
+    pageError.value = err.message || 'Bild konnte nicht analysiert werden.'
+  } finally {
+    isAnalyzing.value = false
+  }
+}
 
 async function loadRecipe() {
   pageError.value = ''
 
   if (!props.id || props.id === 'new ') {
     recipe.value = {
+      id: '',
+      name: '',
+      tags: [],
       portions: 1,
-      ingredients: []
+      ingredients: [],
+      instructions: ''
     }
 
     return
@@ -33,7 +68,7 @@ async function loadRecipe() {
 
   try {
     recipe.value = await store.loadRecipe(props.id)
-  } catch (err) {
+  } catch (err: any) {
     pageError.value = err.message || 'Could not load recipe details.'
   }
 }
@@ -60,35 +95,36 @@ async function deleteRecipe() {
     return
   }
 
-  await store.deleteRecipe(recipe.value.id).then(() => router.replace({ name: 'RecipeList' }))
+  await store.deleteRecipe(recipe.value!.id).then(() => router.replace({ name: 'RecipeList' }))
 }
 
 async function saveRecipe() {
   pageError.value = ''
 
-  if (!recipe.value.name) {
+  if (!recipe.value!.name) {
     pageError.value = 'Der Name des Rezeptes darf nicht leer sein.'
     return
   }
 
-  if (typeof recipe.value.tags === 'string') {
-    recipe.value.tags = recipe.value.tags
+  const tags = recipe.value!.tags as unknown
+  if (typeof tags === 'string') {
+    recipe.value!.tags = (tags as string)
       .split(',')
-      .map(tag => tag.trim())
-      .filter(tag => tag.length > 0)
+      .map((tag: string) => tag.trim())
+      .filter((tag: string) => tag.length > 0)
   }
 
   isLoading.value = true
 
   try {
-    if (!recipe.value.id) {
-      recipe.value = await store.addRecipe(recipe.value)
+    if (!recipe.value!.id) {
+      recipe.value = await store.addRecipe(recipe.value!)
     } else {
-      recipe.value = await store.updateRecipe(recipe.value)
+      recipe.value = await store.updateRecipe(recipe.value!)
     }
 
-    router.push({ name: 'RecipeDetail', params: { id: recipe.value.id }})
-  } catch (err) {
+    router.push({ name: 'RecipeDetail', params: { id: recipe.value!.id }})
+  } catch (err: any) {
     console.error(err)
     pageError.value = err.message || 'Could not save the recipe.'
   } finally {
@@ -104,7 +140,7 @@ async function saveRecipe() {
         <FaIcon icon="fa-arrow-left"/>
       </RouterLink>
       <div class="flex space-x-2">
-        <button v-if="id" class="btn btn-danger" @click="deleteRecipe(recipe)" title="Löschen">
+        <button v-if="id" class="btn btn-danger" @click="deleteRecipe()" title="Löschen">
           <FaIcon icon="fa-trash"/>
         </button>
       </div>
@@ -192,7 +228,7 @@ async function saveRecipe() {
 
         <hr/>
       </div>
-      <button type="button" class="w-full btn btn-primary" @click="recipe.ingredients.push({})">
+      <button type="button" class="w-full btn btn-primary" @click="recipe.ingredients.push({ name: '', qty: null, unit: '' })">
         <FaIcon icon="fa-plus-circle"/> Zutat hinzufügen
       </button>
 
@@ -204,6 +240,15 @@ async function saveRecipe() {
       <div class="form-group">
         <label for="tags">Tags (Mehrere mit Komma getrennt, z.B.: Brot, Kuchen, Pasta)</label>
         <input type="text" id="tags" class="w-full" v-model.text="recipe.tags" />
+      </div>
+
+      <div class="form-group">
+        <label for="recipe-image">Rezeptbild</label>
+        <input id="recipe-image" type="file" accept="image/*" class="w-full" @change="onImageSelected" />
+        <img v-if="recipe.image" :src="recipe.image" alt="Rezeptbild" class="max-h-64 mt-2 rounded-md" />
+        <button type="button" class="btn btn-primary w-full mt-2" :disabled="isAnalyzing" @click="extractFromImage">
+          <FaIcon icon="fa-wand-magic-sparkles"/> {{ isAnalyzing ? 'Analysiere...' : 'Zutaten aus Bild erkennen' }}
+        </button>
       </div>
 
       <div class="form-actions">
